@@ -716,7 +716,7 @@ def test_probe_sanitizes_control_characters_in_an_error(
     answer_parse(monkeypatch, {"queries": [{"errors": ["a\x1b[31mred\x00\u202eflip\x07"]}]})
     for argv in (["--json", "validate", "--probe"], ["validate", "--probe"]):
         _, out, err = env.run(*argv)
-        assert not re.search("[\x00-\x08\x0b-\x1f\x7f\u202e]", out + err)
+        assert not any(c in "\x7f\u202e" or ord(c) < 0x20 and c not in "\t\n" for c in out + err)
         assert "red" in out
 
 
